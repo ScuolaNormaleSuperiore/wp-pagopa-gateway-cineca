@@ -7,14 +7,14 @@
  * @author      ICT Scuola Normale Superiore
  * @category    Payment Module
  * @package     PagoPA Gateway Cineca
- * @version     1.2.6
+ * @version     1.2.7
  * @copyright   Copyright (c) 2021 SNS)
  * @license     GNU General Public License v3.0
  */
 
 define('PER_PAGE_ITEMS', 20);
-define( 'PAGOPA_TRANSACTIONS_FILTER_NONCE_ACTION', 'pagopa_transactions_filter' );
-define( 'PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME', 'pagopa_transactions_filter_nonce' );
+define('PAGOPA_TRANSACTIONS_FILTER_NONCE_ACTION', 'pagopa_transactions_filter');
+define('PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME', 'pagopa_transactions_filter_nonce');
 require_once 'class-log-manager.php';
 
 if (!class_exists('WP_List_Table')) {
@@ -22,7 +22,7 @@ if (!class_exists('WP_List_Table')) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-if ( ! function_exists( 'pagopa_transactions_filter_request_is_authorized' ) ) {
+if (! function_exists('pagopa_transactions_filter_request_is_authorized')) {
 	/**
 	 * Check whether the transactions filter request can be trusted.
 	 *
@@ -32,16 +32,16 @@ if ( ! function_exists( 'pagopa_transactions_filter_request_is_authorized' ) ) {
 	 */
 	function pagopa_transactions_filter_request_is_authorized()
 	{
-		$has_filters = ! empty( $_REQUEST['s'] ) || ! empty( $_REQUEST['search_start_date'] ) || ! empty( $_REQUEST['search_end_date'] );
-		if ( ! $has_filters ) {
+		$has_filters = ! empty($_REQUEST['s']) || ! empty($_REQUEST['search_start_date']) || ! empty($_REQUEST['search_end_date']);
+		if (! $has_filters) {
 			return true;
 		}
 
-		$nonce = ! empty( $_REQUEST[ PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME ] )
-			? sanitize_text_field( wp_unslash( $_REQUEST[ PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME ] ) )
+		$nonce = ! empty($_REQUEST[PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME])
+			? sanitize_text_field(wp_unslash($_REQUEST[PAGOPA_TRANSACTIONS_FILTER_NONCE_NAME]))
 			: '';
 
-		return $nonce && wp_verify_nonce( $nonce, PAGOPA_TRANSACTIONS_FILTER_NONCE_ACTION );
+		return $nonce && wp_verify_nonce($nonce, PAGOPA_TRANSACTIONS_FILTER_NONCE_ACTION);
 	}
 }
 
@@ -112,17 +112,17 @@ class Log_List_Table extends WP_List_Table
 		global $wpdb;
 
 		// Validate orderby and order against a whitelist to prevent SQL injection.
-		$allowed_orderby = array( 'id', 'order_id', 'status', 'customer_id', 'date_created', 'iuv', 'description' );
-		$allowed_order   = array( 'asc', 'desc' );
+		$allowed_orderby = array('id', 'order_id', 'status', 'customer_id', 'date_created', 'iuv', 'description');
+		$allowed_order   = array('asc', 'desc');
 		$filters_allowed = pagopa_transactions_filter_request_is_authorized();
 		$orderby         = (!empty($_REQUEST['orderby']) ? sanitize_text_field(wp_unslash($_REQUEST['orderby'])) : 'id');
 		$order           = (!empty($_REQUEST['order']) ? sanitize_text_field(wp_unslash($_REQUEST['order'])) : 'desc');
-		$orderby         = in_array( $orderby, $allowed_orderby, true ) ? $orderby : 'id';
-		$order           = in_array( strtolower( $order ), $allowed_order, true ) ? strtolower( $order ) : 'desc';
+		$orderby         = in_array($orderby, $allowed_orderby, true) ? $orderby : 'id';
+		$order           = in_array(strtolower($order), $allowed_order, true) ? strtolower($order) : 'desc';
 		$paged           = (!empty($_REQUEST['paged']) ? sanitize_text_field(wp_unslash($_REQUEST['paged'])) : '');
-		$search_string   = ( $filters_allowed && ! empty( $_REQUEST['s'] ) ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : '';
-		$start_date      = ( $filters_allowed && ! empty( $_REQUEST['search_start_date'] ) ) ? sanitize_text_field( wp_unslash( $_REQUEST['search_start_date'] ) ) : '';
-		$end_date        = ( $filters_allowed && ! empty( $_REQUEST['search_end_date'] ) ) ? sanitize_text_field( wp_unslash( $_REQUEST['search_end_date'] ) ) : '';
+		$search_string   = ($filters_allowed && ! empty($_REQUEST['s'])) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+		$start_date      = ($filters_allowed && ! empty($_REQUEST['search_start_date'])) ? sanitize_text_field(wp_unslash($_REQUEST['search_start_date'])) : '';
+		$end_date        = ($filters_allowed && ! empty($_REQUEST['search_end_date'])) ? sanitize_text_field(wp_unslash($_REQUEST['search_end_date'])) : '';
 		// Get page number.
 		if (empty($paged) || !is_numeric($paged) || ($paged <= 0)) {
 			$paged = 1;
@@ -136,31 +136,31 @@ class Log_List_Table extends WP_List_Table
 
 		// Find the query condition in all the fields, if required.
 		if ($search_string) {
-			$like = '%' . $wpdb->esc_like( $search_string ) . '%';
+			$like = '%' . $wpdb->esc_like($search_string) . '%';
 			$where_clauses[] =
-				$wpdb->prepare( 'order_id LIKE %s', $like ) .
-				$wpdb->prepare( ' OR status LIKE %s', $like ) .
-				$wpdb->prepare( ' OR customer_id LIKE %s', $like ) .
-				$wpdb->prepare( ' OR date_created LIKE %s', $like ) .
-				$wpdb->prepare( ' OR iuv LIKE %s', $like ) .
-				$wpdb->prepare( ' OR description LIKE %s', $like );
-			$where_clauses[ count( $where_clauses ) - 1 ] = '( ' . $where_clauses[ count( $where_clauses ) - 1 ] . ' )';
+				$wpdb->prepare('order_id LIKE %s', $like) .
+				$wpdb->prepare(' OR status LIKE %s', $like) .
+				$wpdb->prepare(' OR customer_id LIKE %s', $like) .
+				$wpdb->prepare(' OR date_created LIKE %s', $like) .
+				$wpdb->prepare(' OR iuv LIKE %s', $like) .
+				$wpdb->prepare(' OR description LIKE %s', $like);
+			$where_clauses[count($where_clauses) - 1] = '( ' . $where_clauses[count($where_clauses) - 1] . ' )';
 		}
 
 		// Add date condition, if required.
 		if ($start_date || $end_date) {
 			$date_from = $start_date ? $start_date : '0001-01-01';
 			$date_to   = $end_date ? $end_date : '9999-12-31';
-			$where_clauses[] = $wpdb->prepare( 'DATE(date_created) BETWEEN DATE(%s) AND DATE(%s)', $date_from, $date_to );
+			$where_clauses[] = $wpdb->prepare('DATE(date_created) BETWEEN DATE(%s) AND DATE(%s)', $date_from, $date_to);
 		}
 
-		if ( ! empty( $where_clauses ) ) {
-			$where_sql   = ' WHERE ' . implode( ' AND ', $where_clauses );
+		if (! empty($where_clauses)) {
+			$where_sql   = ' WHERE ' . implode(' AND ', $where_clauses);
 			$query      .= $where_sql;
 			$count_query .= $where_sql;
 		}
 
-		$totalitems = (int) $wpdb->get_var( $count_query );
+		$totalitems = (int) $wpdb->get_var($count_query);
 
 		// Add order condition (orderby and order are already validated against a whitelist).
 		$order_contition  = ' ORDER BY ' . $orderby . ' ' . $order;
@@ -202,9 +202,9 @@ class Log_List_Table extends WP_List_Table
 			case 'date_created':
 			case 'iuv':
 			case 'description':
-				return esc_html( (string) $item[$column_name] );
+				return esc_html((string) $item[$column_name]);
 			case 'status':
-				$value     = esc_html( (string) $item[$column_name] );
+				$value     = esc_html((string) $item[$column_name]);
 				$str_value = '';
 				switch ($value) {
 					case STATUS_PAYMENT_NOT_EXECUTED:
